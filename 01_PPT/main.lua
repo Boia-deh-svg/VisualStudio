@@ -15,6 +15,16 @@ local OpcionJugador = nil
 local OpcionMaquina = nil
 local estado = Estados.Eligiendo
 
+local imagenes = {}
+local escala = 0.18
+
+function love.load()
+    love.graphics.setBackgroundColor(1, 1, 1)
+    imagenes[Opcion.Piedra] = love.graphics.newImage("imagenes/Piedra.png")
+    imagenes[Opcion.Papel] = love.graphics.newImage("imagenes/Papel.png")
+    imagenes[Opcion.Tijeras] = love.graphics.newImage("imagenes/Tijera.png")
+end
+
 function randomOpcion()
     return love.math.random(1, 3)
 end
@@ -36,6 +46,30 @@ function battle(jugador, maquina)
 end
 
 function love.draw()
+    love.graphics.setColor(1, 1, 1)
+
+    love.graphics.draw(imagenes[Opcion.Piedra], 100, 380, 0, escala, escala)
+    love.graphics.draw(imagenes[Opcion.Papel], 300, 380, 0, escala, escala)
+    love.graphics.draw(imagenes[Opcion.Tijeras], 500, 380, 0, escala, escala)
+
+    if OpcionJugador ~= nil then
+        love.graphics.draw(imagenes[OpcionJugador], 150, 100, 0, escala, escala)
+    end
+
+    if OpcionMaquina ~= nil then
+        love.graphics.draw(imagenes[OpcionMaquina], 500, 100, 0, escala, escala)
+    end
+
+    love.graphics.setColor(0, 0, 0)
+
+    if OpcionJugador ~= nil then
+        love.graphics.print("Jugador", 150, 70)
+    end
+
+    if OpcionMaquina ~= nil then
+        love.graphics.print("Maquina", 500, 70)
+    end
+
     if estado == Estados.Eligiendo then
         love.graphics.print("Eligiendo", 400, 300)
     elseif estado == Estados.Draw then
@@ -44,14 +78,6 @@ function love.draw()
         love.graphics.print("Win", 400, 300)
     elseif estado == Estados.Lose then
         love.graphics.print("Lose", 400, 300)
-    end
-
-    if OpcionJugador ~= nil then
-        love.graphics.print("opcion jugador: " .. OpcionJugador, 0, 0)
-    end
-
-    if OpcionMaquina ~= nil then
-        love.graphics.print("opcion maquina: " .. OpcionMaquina, 0, 50)
     end
 end
 
