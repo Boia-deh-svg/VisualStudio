@@ -17,9 +17,17 @@ local estado = Estados.Eligiendo
 
 local imagenes = {}
 local escala = 0.18
+local anchoImagen = 1024 * escala
+
+local fuenteTitulo = nil
+local fuenteTexto = nil
 
 function love.load()
     love.graphics.setBackgroundColor(1, 1, 1)
+
+    fuenteTitulo = love.graphics.newFont("fuentes/fuente.ttf", 40)
+    fuenteTexto = love.graphics.newFont("fuentes/fuente.ttf", 24)
+
     imagenes[Opcion.Piedra] = love.graphics.newImage("imagenes/Piedra.png")
     imagenes[Opcion.Papel] = love.graphics.newImage("imagenes/Papel.png")
     imagenes[Opcion.Tijeras] = love.graphics.newImage("imagenes/Tijera.png")
@@ -62,22 +70,29 @@ function love.draw()
 
     love.graphics.setColor(0, 0, 0)
 
+    love.graphics.setFont(fuenteTitulo)
+    love.graphics.printf("Piedra, Papel o Tijeras", 0, 10, 800, "center")
+
+    love.graphics.setFont(fuenteTexto)
+
     if OpcionJugador ~= nil then
-        love.graphics.print("Jugador", 150, 70)
+        love.graphics.printf("Jugador", 150, 70, anchoImagen, "center")
     end
 
     if OpcionMaquina ~= nil then
-        love.graphics.print("Maquina", 500, 70)
+        love.graphics.printf("Maquina", 500, 70, anchoImagen, "center")
     end
 
+    love.graphics.setFont(fuenteTitulo)
+
     if estado == Estados.Eligiendo then
-        love.graphics.print("Eligiendo", 400, 300)
+        love.graphics.printf("Eligiendo", 0, 300, 800, "center")
     elseif estado == Estados.Draw then
-        love.graphics.print("Draw", 400, 300)
+        love.graphics.printf("Draw", 0, 300, 800, "center")
     elseif estado == Estados.Win then
-        love.graphics.print("Win", 400, 300)
+        love.graphics.printf("Win", 0, 300, 800, "center")
     elseif estado == Estados.Lose then
-        love.graphics.print("Lose", 400, 300)
+        love.graphics.printf("Lose", 0, 300, 800, "center")
     end
 end
 
