@@ -16,14 +16,26 @@ local OpcionMaquina = nil
 local estado = Estados.Eligiendo
 
 local imagenes = {}
-local escala = 0.18
+local escala = 0.15
 local anchoImagen = 1024 * escala
+local marco = 8
+local tamPizarra = anchoImagen + marco * 2
+
+local xJugador = 150
+local xMaquina = 480
+local yEleccion = 125
+
+local botones = {
+    { opcion = Opcion.Piedra, x = 86, y = 410 },
+    { opcion = Opcion.Papel, x = 315, y = 410 },
+    { opcion = Opcion.Tijeras, x = 545, y = 410 }
+}
 
 local fuenteTitulo = nil
 local fuenteTexto = nil
 
 function love.load()
-    love.graphics.setBackgroundColor(1, 1, 1)
+    love.graphics.setBackgroundColor(0.93, 0.87, 0.7)
 
     fuenteTitulo = love.graphics.newFont("fuentes/fuente.ttf", 40)
     fuenteTexto = love.graphics.newFont("fuentes/fuente.ttf", 24)
@@ -53,46 +65,69 @@ function battle(jugador, maquina)
     return Estados.Lose
 end
 
-function love.draw()
-    love.graphics.setColor(1, 1, 1)
+function dibujarFondo()
+    love.graphics.setColor(0.5, 0.33, 0.18)
+    love.graphics.rectangle("fill", 20, 15, 760, 375, 8, 8)
 
-    love.graphics.draw(imagenes[Opcion.Piedra], 100, 380, 0, escala, escala)
-    love.graphics.draw(imagenes[Opcion.Papel], 300, 380, 0, escala, escala)
-    love.graphics.draw(imagenes[Opcion.Tijeras], 500, 380, 0, escala, escala)
+    love.graphics.setColor(0.15, 0.32, 0.27)
+    love.graphics.rectangle("fill", 30, 25, 740, 355, 4, 4)
+
+    love.graphics.setColor(0.6, 0.4, 0.22)
+    love.graphics.rectangle("fill", 0, 400, 800, 200)
+
+    love.graphics.setColor(0.45, 0.3, 0.15)
+    love.graphics.rectangle("fill", 0, 400, 800, 10)
+end
+
+function dibujarPizarra(opcion, x, y)
+    love.graphics.setColor(0.55, 0.55, 0.6)
+    love.graphics.rectangle("fill", x, y, tamPizarra, tamPizarra, 10, 10)
+
+    love.graphics.setColor(1, 1, 1)
+    love.graphics.rectangle("fill", x + marco, y + marco, anchoImagen, anchoImagen)
+    love.graphics.draw(imagenes[opcion], x + marco, y + marco, 0, escala, escala)
+end
+
+function love.draw()
+    dibujarFondo()
+
+    for _, boton in ipairs(botones) do
+        dibujarPizarra(boton.opcion, boton.x, boton.y)
+    end
 
     if OpcionJugador ~= nil then
-        love.graphics.draw(imagenes[OpcionJugador], 150, 100, 0, escala, escala)
+        dibujarPizarra(OpcionJugador, xJugador, yEleccion)
     end
 
     if OpcionMaquina ~= nil then
-        love.graphics.draw(imagenes[OpcionMaquina], 500, 100, 0, escala, escala)
+        dibujarPizarra(OpcionMaquina, xMaquina, yEleccion)
     end
 
-    love.graphics.setColor(0, 0, 0)
+    love.graphics.setColor(0.95, 0.95, 0.9)
 
     love.graphics.setFont(fuenteTitulo)
-    love.graphics.printf("Piedra, Papel o Tijeras", 0, 10, 800, "center")
+    love.graphics.printf("Piedra, Papel o Tijeras", 0, 35, 800, "center")
 
     love.graphics.setFont(fuenteTexto)
 
     if OpcionJugador ~= nil then
-        love.graphics.printf("Jugador", 150, 70, anchoImagen, "center")
+        love.graphics.printf("Jugador", xJugador, 92, tamPizarra, "center")
     end
 
     if OpcionMaquina ~= nil then
-        love.graphics.printf("Maquina", 500, 70, anchoImagen, "center")
+        love.graphics.printf("Maquina", xMaquina, 92, tamPizarra, "center")
     end
 
     love.graphics.setFont(fuenteTitulo)
 
     if estado == Estados.Eligiendo then
-        love.graphics.printf("Eligiendo", 0, 300, 800, "center")
+        love.graphics.printf("Eligiendo", 0, 315, 800, "center")
     elseif estado == Estados.Draw then
-        love.graphics.printf("Draw", 0, 300, 800, "center")
+        love.graphics.printf("Draw", 0, 315, 800, "center")
     elseif estado == Estados.Win then
-        love.graphics.printf("Win", 0, 300, 800, "center")
+        love.graphics.printf("Win", 0, 315, 800, "center")
     elseif estado == Estados.Lose then
-        love.graphics.printf("Lose", 0, 300, 800, "center")
+        love.graphics.printf("Lose", 0, 315, 800, "center")
     end
 end
 
@@ -102,12 +137,16 @@ function playOption(jugador)
     estado = battle(OpcionJugador, OpcionMaquina)
 end
 
-function love.keypressed(key)
-    if key == "q" then
-        playOption(Opcion.Piedra)
-    elseif key == "w" then
-        playOption(Opcion.Papel)
-    elseif key == "e" then
-        playOption(Opcion.Tijeras)
+function clicDentro(mx, my, x, y, ancho, alto)
+    return mx >= x and mx <= x + ancho and my >= y and my <= y + alto
+end
+
+function love.mousepressed(mx, my, boton)
+    if boton == 1 then
+        for _, b in ipairs(botones) do
+            if clicDentro(mx, my, b.x, b.y, tamPizarra, tamPizarra) then
+                playOption(b.opcion)
+            end
+        end
     end
 end
